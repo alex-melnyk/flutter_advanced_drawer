@@ -20,6 +20,7 @@ class AdvancedDrawer extends StatefulWidget {
     this.rtlOpening = false,
     this.disabledGestures = false,
     this.dragStartAreaRatio = 1.0,
+    this.ignoreOppositeDrags = false,
     this.animationController,
     this.drawerCloseSemanticLabel = 'Close drawer',
   })  : assert(dragStartAreaRatio >= 0 && dragStartAreaRatio <= 1),
@@ -80,6 +81,12 @@ class AdvancedDrawer extends StatefulWidget {
   /// 0 = the drawer can't be opened by a drag.
   /// Drags that close the drawer can start anywhere.
   final double dragStartAreaRatio;
+
+  /// Leaves to other gesture handlers (for example a swipe-back route)
+  /// the horizontal drags that can't move the drawer:
+  /// drags towards the closed side while the drawer is hidden,
+  /// and towards the open side while it is open.
+  final bool ignoreOppositeDrags;
 
   /// Controller that controls widget animation.
   final AnimationController? animationController;
@@ -161,6 +168,8 @@ class _AdvancedDrawerState extends State<AdvancedDrawer>
                 ..onEnd = _handleDragEnd
                 ..onCancel = _handleDragCancel
                 ..canStartAt = _canStartDragAt
+                ..acceptsDirection =
+                    widget.ignoreOppositeDrags ? _acceptsDragDirection : null
                 ..gestureSettings =
                     MediaQuery.maybeOf(context)?.gestureSettings,
             ),
@@ -349,6 +358,16 @@ class _AdvancedDrawerState extends State<AdvancedDrawer>
     final fromEdge = widget.rtlOpening ? width - position.dx : position.dx;
 
     return fromEdge < width * widget.dragStartAreaRatio;
+  }
+
+  bool _acceptsDragDirection(double dx) {
+    final opening = widget.rtlOpening ? dx < 0 : dx > 0;
+    final value = _animationController.value;
+
+    if (value <= 0) return opening;
+    if (value >= 1) return !opening;
+
+    return true;
   }
 
   void _handleDragStart(DragStartDetails details) {

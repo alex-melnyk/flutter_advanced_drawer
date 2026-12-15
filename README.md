@@ -26,6 +26,7 @@ An advanced drawer widget, that can be fully customized with size, text, color, 
 | `rtlOpening`               | Opening from Right-to-left.                                | _bool_                     | false                |
 | `disabledGestures`         | Disable gestures.                                          | _bool_                     | false                |
 | `dragStartAreaRatio`       | Part of the width, from the opening edge, to start a drag  | _double_                   | 1.0                  |
+| `ignoreOppositeDrags`      | Leave drags that can't move the drawer to other handlers   | _bool_                     | false                |
 | `initialDrawerScale`       | How large the drawer segment should scale from.            | _double_                   | 0.75                 |
 | `drawerSlideRatio`         | How far the drawer segment should slide with the content.  | _double_                   | 0                    |
 | `drawerCloseSemanticLabel` | Semantic label for the close drawer button.                | _String_                   | 'Close drawer'       |

@@ -196,5 +196,59 @@ void main() {
       await tester.pumpAndSettle();
       expect(_childLeft(tester), 0);
     });
+
+    testWidgets('ignoreOppositeDrags leaves unused drags to other handlers',
+        (tester) async {
+      var outerDrags = 0;
+
+      Widget buildNested({required bool ignoreOppositeDrags}) {
+        return MaterialApp(
+          home: GestureDetector(
+            onHorizontalDragEnd: (_) => outerDrags++,
+            child: AdvancedDrawer(
+              rtlOpening: true,
+              ignoreOppositeDrags: ignoreOppositeDrags,
+              drawer: const SizedBox(),
+              child: const SizedBox.expand(key: _childKey),
+            ),
+          ),
+        );
+      }
+
+      double childRight() => tester.getTopRight(find.byKey(_childKey)).dx;
+
+      // Default: the drawer takes every horizontal drag.
+      await tester.pumpWidget(buildNested(ignoreOppositeDrags: false));
+      await tester.dragFrom(const Offset(100, 300), const Offset(400, 0));
+      await tester.pumpAndSettle();
+      expect(outerDrags, 0);
+      expect(childRight(), 800);
+
+      await tester.pumpWidget(buildNested(ignoreOppositeDrags: true));
+
+      // Hidden: a drag towards the closed side goes to the parent.
+      await tester.dragFrom(const Offset(100, 300), const Offset(400, 0));
+      await tester.pumpAndSettle();
+      expect(outerDrags, 1);
+      expect(childRight(), 800);
+
+      // Hidden: a drag towards the open side opens the drawer.
+      await tester.dragFrom(const Offset(700, 300), const Offset(-400, 0));
+      await tester.pumpAndSettle();
+      expect(outerDrags, 1);
+      expect(childRight(), 200);
+
+      // Open: a drag towards the open side goes to the parent.
+      await tester.dragFrom(const Offset(100, 300), const Offset(-50, 0));
+      await tester.pumpAndSettle();
+      expect(outerDrags, 2);
+      expect(childRight(), 200);
+
+      // Open: a drag towards the closed side closes the drawer.
+      await tester.dragFrom(const Offset(100, 300), const Offset(400, 0));
+      await tester.pumpAndSettle();
+      expect(outerDrags, 2);
+      expect(childRight(), 800);
+    });
   });
 }
