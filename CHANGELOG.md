@@ -1,3 +1,12 @@
+## Unreleased
+
+* Fixed the drawer jumping open or closed without animation when the parent rebuilds in the same frame as `showDrawer()` / `hideDrawer()` (for example, a menu item that selects a page and hides the drawer).
+* Fixed the controller listener not moving to a new `controller` when the widget is rebuilt with another one.
+* Added `dragStartAreaRatio` parameter to limit where a drag can start to open the drawer, measured from the opening edge. Drags that start outside the area are left to other gesture handlers.
+* Added `ignoreOppositeDrags` parameter. When `true`, horizontal drags that can't move the drawer (towards the closed side while it is hidden, towards the open side while it is open) are left to other gesture handlers, for example a swipe-back route.
+* Documented `AdvancedDrawerController` in the README.
+* Added widget tests.
+
 ## 1.5.0
 
 * Added `drawerCloseSemanticLabel` parameter to set a semantic label for the tappable area that closes the drawer.
