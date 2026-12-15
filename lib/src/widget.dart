@@ -19,9 +19,11 @@ class AdvancedDrawer extends StatefulWidget {
     this.animateChildDecoration = true,
     this.rtlOpening = false,
     this.disabledGestures = false,
+    this.dragStartAreaRatio = 1.0,
     this.animationController,
     this.drawerCloseSemanticLabel = 'Close drawer',
-  }) : super(key: key);
+  })  : assert(dragStartAreaRatio >= 0 && dragStartAreaRatio <= 1),
+        super(key: key);
 
   /// Child widget. (Usually widget that represent a screen)
   final Widget child;
@@ -71,6 +73,13 @@ class AdvancedDrawer extends StatefulWidget {
 
   /// Disable gestures.
   final bool disabledGestures;
+
+  /// Part of the widget width, from the edge the drawer opens from,
+  /// where a drag must start to open the drawer.
+  /// 1 = anywhere (default), 0.25 = only the first quarter,
+  /// 0 = the drawer can't be opened by a drag.
+  /// Drags that close the drawer can start anywhere.
+  final double dragStartAreaRatio;
 
   /// Controller that controls widget animation.
   final AnimationController? animationController;
@@ -139,14 +148,23 @@ class _AdvancedDrawerState extends State<AdvancedDrawer>
   Widget build(BuildContext context) {
     return Material(
       color: widget.backdropColor,
-      child: GestureDetector(
-        onHorizontalDragStart:
-            widget.disabledGestures ? null : _handleDragStart,
-        onHorizontalDragUpdate:
-            widget.disabledGestures ? null : _handleDragUpdate,
-        onHorizontalDragEnd: widget.disabledGestures ? null : _handleDragEnd,
-        onHorizontalDragCancel:
-            widget.disabledGestures ? null : _handleDragCancel,
+      child: RawGestureDetector(
+        gestures: {
+          if (!widget.disabledGestures)
+            _AdvancedDrawerDragGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<
+                    _AdvancedDrawerDragGestureRecognizer>(
+              () => _AdvancedDrawerDragGestureRecognizer(debugOwner: this),
+              (instance) => instance
+                ..onStart = _handleDragStart
+                ..onUpdate = _handleDragUpdate
+                ..onEnd = _handleDragEnd
+                ..onCancel = _handleDragCancel
+                ..canStartAt = _canStartDragAt
+                ..gestureSettings =
+                    MediaQuery.maybeOf(context)?.gestureSettings,
+            ),
+        },
         child: Container(
           color: Colors.transparent,
           child: Stack(
@@ -320,6 +338,17 @@ class _AdvancedDrawerState extends State<AdvancedDrawer>
     _controller.value.visible
         ? _animationController.forward()
         : _animationController.reverse();
+  }
+
+  bool _canStartDragAt(Offset position) {
+    // Only a drag that opens a fully hidden drawer is limited.
+    if (_animationController.value > 0) return true;
+    if (widget.dragStartAreaRatio >= 1) return true;
+
+    final width = context.size?.width ?? 0;
+    final fromEdge = widget.rtlOpening ? width - position.dx : position.dx;
+
+    return fromEdge < width * widget.dragStartAreaRatio;
   }
 
   void _handleDragStart(DragStartDetails details) {

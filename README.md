@@ -25,9 +25,22 @@ An advanced drawer widget, that can be fully customized with size, text, color, 
 | `animateChildDecoration`   | Indicates that [childDecoration] might be animated or not. | _bool_                     | true                 |
 | `rtlOpening`               | Opening from Right-to-left.                                | _bool_                     | false                |
 | `disabledGestures`         | Disable gestures.                                          | _bool_                     | false                |
+| `dragStartAreaRatio`       | Part of the width, from the opening edge, to start a drag  | _double_                   | 1.0                  |
 | `initialDrawerScale`       | How large the drawer segment should scale from.            | _double_                   | 0.75                 |
 | `drawerSlideRatio`         | How far the drawer segment should slide with the content.  | _double_                   | 0                    |
 | `drawerCloseSemanticLabel` | Semantic label for the close drawer button.                | _String_                   | 'Close drawer'       |
+
+## AdvancedDrawerController
+
+| Member                  | Description                                         |
+| :---------------------- | :-------------------------------------------------- |
+| `showDrawer()`          | Opens the drawer with animation.                    |
+| `hideDrawer()`          | Closes the drawer with animation.                   |
+| `toggleDrawer()`        | Opens or closes the drawer.                         |
+| `value.visible`         | `true` when the drawer is open (or opening).        |
+| `addListener(callback)` | Called on each change of `value` (a `ValueNotifier`). |
+
+To turn gestures on and off at run time, rebuild the widget with a new `disabledGestures` value.
 
 ## Preview
 

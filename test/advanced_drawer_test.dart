@@ -116,4 +116,85 @@ void main() {
       expect(_childLeft(tester), 600);
     });
   });
+
+  group('gestures', () {
+    Widget build({
+      bool rtlOpening = false,
+      double dragStartAreaRatio = 1.0,
+      bool disabledGestures = false,
+    }) {
+      return MaterialApp(
+        home: AdvancedDrawer(
+          rtlOpening: rtlOpening,
+          dragStartAreaRatio: dragStartAreaRatio,
+          disabledGestures: disabledGestures,
+          drawer: const SizedBox(),
+          child: const SizedBox.expand(key: _childKey),
+        ),
+      );
+    }
+
+    testWidgets('a drag anywhere opens and closes the drawer by default',
+        (tester) async {
+      await tester.pumpWidget(build());
+
+      await tester.dragFrom(const Offset(400, 300), const Offset(350, 0));
+      await tester.pumpAndSettle();
+      expect(_childLeft(tester), 600);
+
+      await tester.dragFrom(const Offset(700, 300), const Offset(-350, 0));
+      await tester.pumpAndSettle();
+      expect(_childLeft(tester), 0);
+    });
+
+    testWidgets('disabledGestures ignores drags', (tester) async {
+      await tester.pumpWidget(build(disabledGestures: true));
+
+      await tester.dragFrom(const Offset(100, 300), const Offset(500, 0));
+      await tester.pumpAndSettle();
+      expect(_childLeft(tester), 0);
+    });
+
+    testWidgets('dragStartAreaRatio limits where an opening drag starts',
+        (tester) async {
+      await tester.pumpWidget(build(dragStartAreaRatio: 0.25));
+
+      await tester.dragFrom(const Offset(400, 300), const Offset(300, 0));
+      await tester.pumpAndSettle();
+      expect(_childLeft(tester), 0);
+
+      await tester.dragFrom(const Offset(100, 300), const Offset(400, 0));
+      await tester.pumpAndSettle();
+      expect(_childLeft(tester), 600);
+
+      // Closing drag can start anywhere.
+      await tester.dragFrom(const Offset(700, 300), const Offset(-400, 0));
+      await tester.pumpAndSettle();
+      expect(_childLeft(tester), 0);
+    });
+
+    testWidgets('dragStartAreaRatio counts from the right with rtlOpening',
+        (tester) async {
+      await tester.pumpWidget(
+        build(rtlOpening: true, dragStartAreaRatio: 0.25),
+      );
+
+      await tester.dragFrom(const Offset(100, 300), const Offset(-50, 0));
+      await tester.pumpAndSettle();
+      expect(tester.getTopRight(find.byKey(_childKey)).dx, 800);
+
+      await tester.dragFrom(const Offset(700, 300), const Offset(-400, 0));
+      await tester.pumpAndSettle();
+      expect(tester.getTopRight(find.byKey(_childKey)).dx, 200);
+    });
+
+    testWidgets('dragStartAreaRatio 0 disables opening by drag',
+        (tester) async {
+      await tester.pumpWidget(build(dragStartAreaRatio: 0));
+
+      await tester.dragFrom(const Offset(0, 300), const Offset(500, 0));
+      await tester.pumpAndSettle();
+      expect(_childLeft(tester), 0);
+    });
+  });
 }
