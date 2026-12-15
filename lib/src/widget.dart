@@ -91,7 +91,7 @@ class _AdvancedDrawerState extends State<AdvancedDrawer>
     with TickerProviderStateMixin {
   final _spareController = AdvancedDrawerController();
 
-  late AnimationController _spareAnimationController;
+  late final AnimationController _spareAnimationController;
   late AnimationController _animationController;
 
   late Animation<double> _drawerScaleAnimation;
@@ -110,14 +110,29 @@ class _AdvancedDrawerState extends State<AdvancedDrawer>
   void initState() {
     super.initState();
 
-    _initControllers();
+    _controller.addListener(_handleControllerChanged);
+
+    _spareAnimationController = AnimationController(
+      vsync: this,
+      value: _controller.value.visible ? 1 : 0,
+    );
+
+    _initAnimations();
   }
 
   @override
   void didUpdateWidget(covariant AdvancedDrawer oldWidget) {
-    _initControllers();
-
     super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.controller != widget.controller) {
+      (oldWidget.controller ?? _spareController)
+          .removeListener(_handleControllerChanged);
+      _controller.addListener(_handleControllerChanged);
+      _handleControllerChanged();
+    }
+
+    // Keep the running animation: a parent rebuild must not reset it.
+    _initAnimations();
   }
 
   @override
@@ -258,16 +273,7 @@ class _AdvancedDrawerState extends State<AdvancedDrawer>
     return widget.controller ?? _spareController;
   }
 
-  void _initControllers() {
-    _controller
-      ..removeListener(_handleControllerChanged)
-      ..addListener(_handleControllerChanged);
-
-    _spareAnimationController = AnimationController(
-      vsync: this,
-      value: _controller.value.visible ? 1 : 0,
-    );
-
+  void _initAnimations() {
     _animationController =
         widget.animationController ?? _spareAnimationController;
 
@@ -362,9 +368,8 @@ class _AdvancedDrawerState extends State<AdvancedDrawer>
 
   @override
   void dispose() {
-    _spareController
-      ..removeListener(_handleControllerChanged)
-      ..dispose();
+    _controller.removeListener(_handleControllerChanged);
+    _spareController.dispose();
 
     _spareAnimationController.dispose();
 

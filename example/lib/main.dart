@@ -21,6 +21,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _advancedDrawerController = AdvancedDrawerController();
+  String _selectedPage = 'Home';
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +78,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-        body: Container(),
+        body: Center(
+          child: Text(_selectedPage),
+        ),
       ),
       drawer: SafeArea(
         child: Container(
@@ -104,22 +107,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 ListTile(
-                  onTap: () {},
+                  onTap: () => _handlePageSelected('Home'),
                   leading: Icon(Icons.home),
                   title: Text('Home'),
                 ),
                 ListTile(
-                  onTap: () {},
+                  onTap: () => _handlePageSelected('Profile'),
                   leading: Icon(Icons.account_circle_rounded),
                   title: Text('Profile'),
                 ),
                 ListTile(
-                  onTap: () {},
+                  onTap: () => _handlePageSelected('Favourites'),
                   leading: Icon(Icons.favorite),
                   title: Text('Favourites'),
                 ),
                 ListTile(
-                  onTap: () {},
+                  onTap: () => _handlePageSelected('Settings'),
                   leading: Icon(Icons.settings),
                   title: Text('Settings'),
                 ),
@@ -148,5 +151,12 @@ class _HomeScreenState extends State<HomeScreen> {
     // NOTICE: Manage Advanced Drawer state through the Controller.
     // _advancedDrawerController.value = AdvancedDrawerValue.visible();
     _advancedDrawerController.showDrawer();
+  }
+
+  void _handlePageSelected(String page) {
+    // NOTICE: Rebuilding the screen and hiding the drawer at once
+    // keeps the closing animation.
+    setState(() => _selectedPage = page);
+    _advancedDrawerController.hideDrawer();
   }
 }
