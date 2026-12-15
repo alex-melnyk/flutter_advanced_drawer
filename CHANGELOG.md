@@ -1,4 +1,4 @@
-## Unreleased
+## 1.6.0
 
 * Fixed the drawer jumping open or closed without animation when the parent rebuilds in the same frame as `showDrawer()` / `hideDrawer()` (for example, a menu item that selects a page and hides the drawer).
 * Fixed the controller listener not moving to a new `controller` when the widget is rebuilt with another one.
